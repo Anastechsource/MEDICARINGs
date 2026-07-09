@@ -1,35 +1,59 @@
-import styled from 'styled-components';
+import styled, { useTheme } from 'styled-components';
 import { Container } from './ui/Container';
 import { PrimaryButton, GhostButton, IconCircle } from './ui/Button';
 
 const Wrap = styled.section`
-  background: linear-gradient(135deg, #fdeef1 0%, #f3eefd 55%, #ece6fb 100%);
-  padding: 64px 0 40px;
+  background: ${({ theme }) => theme.gradients.hero};
+  padding: 80px 0 64px;
+  position: relative;
+  overflow: hidden;
+`;
+
+const GlowBall = styled.div`
+  position: absolute;
+  width: ${({ $size }) => $size || '300px'};
+  height: ${({ $size }) => $size || '300px'};
+  border-radius: 50%;
+  background: ${({ $color, theme }) => $color || theme.colors.glowPrimary};
+  filter: blur(100px);
+  z-index: 1;
+  pointer-events: none;
+  top: ${({ $top }) => $top || 'auto'};
+  left: ${({ $left }) => $left || 'auto'};
+  right: ${({ $right }) => $right || 'auto'};
+  bottom: ${({ $bottom }) => $bottom || 'auto'};
 `;
 
 const Grid = styled(Container)`
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: 1.15fr 0.85fr;
   align-items: center;
-  gap: 40px;
+  gap: 48px;
+  position: relative;
+  z-index: 2;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     grid-template-columns: 1fr;
     text-align: center;
+    gap: 40px;
   }
 `;
 
 const Copy = styled.div`
   h1 {
-    font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
     color: ${({ theme }) => theme.colors.text};
-    margin-bottom: 20px;
+    margin-bottom: 24px;
+    letter-spacing: -0.02em;
+    font-weight: 800;
   }
 
   p {
     color: ${({ theme }) => theme.colors.textMuted};
-    max-width: 480px;
-    margin-bottom: 30px;
+    max-width: 520px;
+    font-size: 1.1rem;
+    margin-bottom: 36px;
+    line-height: 1.65;
   }
 
   @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
@@ -54,34 +78,37 @@ const CTARow = styled.div`
 const AvatarStack = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 40px;
+  gap: 14px;
+  margin-top: 48px;
 
   .stack {
     display: flex;
   }
 
-  .stack span {
-    width: 38px;
-    height: 38px;
+  .stack img {
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
-    border: 2px solid #fff;
-    margin-left: -12px;
-    background: ${({ theme }) => theme.colors.primaryLight};
+    border: 3px solid #fff;
+    margin-left: -14px;
+    object-fit: cover;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
   }
 
-  .stack span:first-child {
+  .stack img:first-child {
     margin-left: 0;
   }
 
   small {
     display: block;
     color: ${({ theme }) => theme.colors.textMuted};
-    font-size: 0.8rem;
+    font-size: 0.85rem;
   }
 
   strong {
-    font-size: 0.95rem;
+    display: block;
+    font-size: 1rem;
+    color: ${({ theme }) => theme.colors.text};
   }
 
   @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
@@ -93,6 +120,7 @@ const Visual = styled.div`
   position: relative;
   display: flex;
   justify-content: center;
+  z-index: 2;
 `;
 
 const PortraitCard = styled.div`
@@ -100,41 +128,49 @@ const PortraitCard = styled.div`
   max-width: 380px;
   aspect-ratio: 4 / 5;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: linear-gradient(160deg, #d9c9fb 0%, #b9a4f2 100%);
+  background: linear-gradient(160deg, #b2dfdb 0%, #004d40 100%);
   position: relative;
   overflow: hidden;
   box-shadow: ${({ theme }) => theme.shadow.card};
+  border: 1px solid rgba(255, 255, 255, 0.3);
 
-  svg {
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 78%;
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &:hover img {
+    transform: scale(1.06);
   }
 `;
 
 const FloatCard = styled.div`
   position: absolute;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
   border-radius: ${({ theme }) => theme.radius.md};
   box-shadow: ${({ theme }) => theme.shadow.hover};
-  padding: 12px 16px;
+  padding: 14px 18px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 0.85rem;
+  gap: 12px;
+  font-size: 0.88rem;
   font-weight: 600;
-  transition: transform 0.3s ease;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.5);
 
   &:hover {
     transform: translateY(-4px);
+    box-shadow: 0 24px 48px rgba(20, 20, 40, 0.15);
   }
 `;
 
 const ChatCard = styled(FloatCard)`
   top: 12%;
-  left: -6%;
+  left: -8%;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     left: 4%;
@@ -143,9 +179,10 @@ const ChatCard = styled(FloatCard)`
 
 const CallCard = styled(FloatCard)`
   bottom: 8%;
-  right: -4%;
+  right: -6%;
   background: ${({ theme }) => theme.colors.primary};
   color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
 
   @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     right: 4%;
@@ -153,8 +190,13 @@ const CallCard = styled(FloatCard)`
 `;
 
 function Hero() {
+  const theme = useTheme();
+
   return (
     <Wrap id="home">
+      <GlowBall $size="450px" $top="-100px" $left="-100px" />
+      <GlowBall $size="400px" $bottom="-100px" $right="-50px" $color={theme.colors.glowSecondary} />
+      
       <Grid>
         <Copy>
           <h1>Get Premium medical care for your best health</h1>
@@ -170,9 +212,9 @@ function Hero() {
           </CTARow>
           <AvatarStack>
             <div className="stack" aria-hidden="true">
-              <span />
-              <span />
-              <span />
+              <img src="/patient_avatar_1.png" alt="Active Patient 1" />
+              <img src="/patient_avatar_2.png" alt="Active Patient 2" />
+              <img src="/patient_avatar_3.png" alt="Active Patient 3" />
             </div>
             <div>
               <strong>Happy Customers</strong>
@@ -183,24 +225,16 @@ function Hero() {
 
         <Visual>
           <PortraitCard>
-            <svg viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <circle cx="100" cy="70" r="45" fill="#fff" opacity="0.9" />
-              <path
-                d="M30 220C30 160 60 130 100 130C140 130 170 160 170 220H30Z"
-                fill="#fff"
-                opacity="0.9"
-              />
-              <rect x="80" y="95" width="40" height="40" rx="12" fill="#7C5CFC" opacity="0.5" />
-            </svg>
+            <img src="/hero_doctor.png" alt="Professional female doctor smiling" />
           </PortraitCard>
 
           <ChatCard>
-            <IconCircle style={{ background: '#EFEAFF', color: '#7C5CFC' }}>💬</IconCircle>
+            <IconCircle style={{ background: theme.colors.primaryLight, color: theme.colors.primary, fontSize: '1rem' }}>💬</IconCircle>
             Medicare Assistant
           </ChatCard>
 
           <CallCard>
-            <IconCircle>📞</IconCircle>
+            <IconCircle style={{ background: 'rgba(255, 255, 255, 0.2)', color: '#fff', fontSize: '1rem' }}>📞</IconCircle>
             Calling Dr. Sofia...
           </CallCard>
         </Visual>

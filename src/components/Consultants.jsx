@@ -31,12 +31,14 @@ const Top = styled.div`
   margin-bottom: 16px;
 `;
 
-const Avatar = styled.div`
-  width: 52px;
-  height: 52px;
+const Avatar = styled.img`
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #d9c9fb, #7c5cfc);
+  object-fit: cover;
   flex-shrink: 0;
+  border: 2.5px solid ${({ theme }) => theme.colors.primaryLight};
+  box-shadow: 0 4px 12px rgba(124, 92, 252, 0.15);
 `;
 
 const Name = styled.div`
@@ -73,9 +75,9 @@ const Connect = styled.button`
 `;
 
 const CONSULTANTS = [
-  { name: 'Miles', role: 'Medical Specialist', desc: 'Offers program education for preventive care, nutrition, and mental health.' },
-  { name: 'Nguyen', role: 'Cardiologist', desc: 'Offers program-focused education for heart care, nutrition, and prevention.' },
-  { name: 'Flores', role: 'Care Consultant', desc: 'Offers program education for preventive care, nutrition, and mental health.' },
+  { name: 'Miles', role: 'Medical Specialist', desc: 'Offers program education for preventive care, nutrition, and mental health.', avatar: '/avatar_miles.png' },
+  { name: 'Nguyen', role: 'Cardiologist', desc: 'Offers program-focused education for heart care, nutrition, and prevention.', avatar: '/avatar_nguyen.png' },
+  { name: 'Flores', role: 'Care Consultant', desc: 'Offers program education for preventive care, nutrition, and mental health.', avatar: '/avatar_flores.png' },
 ];
 
 function Consultants() {
@@ -89,14 +91,14 @@ function Consultants() {
           {CONSULTANTS.map((c) => (
             <Card key={c.name}>
               <Top>
-                <Avatar aria-hidden="true" />
+                <Avatar src={c.avatar} alt={`Dr. ${c.name}`} />
                 <Name>
-                  <h4>{c.name}</h4>
+                  <h4>Dr. {c.name}</h4>
                   <span>{c.role}</span>
                 </Name>
               </Top>
               <Desc>{c.desc}</Desc>
-              <Connect aria-label={`Connect with ${c.name}`}>→</Connect>
+              <Connect aria-label={`Connect with Dr. ${c.name}`}>→</Connect>
             </Card>
           ))}
         </Grid>

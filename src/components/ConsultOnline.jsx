@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import styled from 'styled-components';
 import { Container, Section, SectionHeading } from './ui/Container';
 import { PrimaryButton } from './ui/Button';
@@ -13,96 +14,164 @@ const Grid = styled.div`
   }
 `;
 
-const MapCard = styled.div`
+const TerminalCard = styled.div`
   position: relative;
-  background: ${({ theme }) => theme.colors.bgSoft};
+  background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
   border-radius: ${({ theme }) => theme.radius.lg};
-  min-height: 320px;
-  background-image:
-    linear-gradient(${({ theme }) => theme.colors.border} 1px, transparent 1px),
-    linear-gradient(90deg, ${({ theme }) => theme.colors.border} 1px, transparent 1px);
-  background-size: 28px 28px;
+  padding: 32px;
+  min-height: 380px;
+  box-shadow: ${({ theme }) => theme.shadow.hover};
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50px;
+    right: -50px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: rgba(0, 128, 105, 0.3);
+    filter: blur(50px);
+    pointer-events: none;
+  }
 `;
 
-const Pin = styled.div`
-  position: absolute;
-  top: 30%;
-  left: 40%;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: ${({ theme }) => theme.colors.primary};
-  box-shadow: 0 0 0 8px rgba(124, 92, 252, 0.2);
-`;
-
-const BookingCard = styled.div`
-  position: absolute;
-  bottom: 20px;
-  left: 20px;
-  right: 20px;
-  background: #fff;
-  border-radius: ${({ theme }) => theme.radius.md};
-  padding: 18px;
-  box-shadow: ${({ theme }) => theme.shadow.card};
+const TerminalHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+  font-size: 0.85rem;
+`;
+
+const ActiveConsultantInfo = styled.div`
+  display: flex;
+  align-items: center;
   gap: 12px;
-  flex-wrap: wrap;
-
-  strong {
-    display: block;
-    font-size: 0.95rem;
+  
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #008069, #00BFA5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    border: 2px solid rgba(255, 255, 255, 0.2);
   }
 
-  small {
-    color: ${({ theme }) => theme.colors.textMuted};
-    font-size: 0.8rem;
+  .details {
+    span {
+      display: block;
+    }
+    .name {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .role {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
   }
+`;
 
-  button {
-    padding: 9px 18px;
-    font-size: 0.85rem;
+const ModeGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+`;
+
+const ModeBtn = styled.button`
+  background: ${({ $active }) => ($active ? 'rgba(0, 128, 105, 0.25)' : 'rgba(255, 255, 255, 0.05)')};
+  border: 1px solid ${({ $active, theme }) => ($active ? theme.colors.primary : 'rgba(255, 255, 255, 0.1)')};
+  color: #fff;
+  border-radius: ${({ theme }) => theme.radius.md};
+  padding: 12px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  &:hover {
+    background: rgba(0, 128, 105, 0.2);
+    border-color: rgba(0, 128, 105, 0.5);
+  }
+`;
+
+const BookingResult = styled.div`
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: ${({ theme }) => theme.radius.md};
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.85rem;
+
+  .price {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #38bdf8;
   }
 `;
 
 const Copy = styled.div`
   h2 {
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    margin-bottom: 14px;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    margin-bottom: 16px;
+    line-height: 1.3;
+    color: ${({ theme }) => theme.colors.text};
   }
 
   p {
     color: ${({ theme }) => theme.colors.textMuted};
-    margin-bottom: 24px;
+    margin-bottom: 28px;
+    font-size: 1.05rem;
+    line-height: 1.6;
   }
 `;
 
 const FeatureList = styled.ul`
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-bottom: 28px;
+  gap: 16px;
+  margin-bottom: 32px;
 
   li {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 0.92rem;
+    gap: 10px;
+    font-size: 0.95rem;
+    color: ${({ theme }) => theme.colors.text};
   }
 
   li::before {
     content: '✓';
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     background: ${({ theme }) => theme.colors.primaryLight};
     color: ${({ theme }) => theme.colors.primary};
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 700;
     flex-shrink: 0;
   }
 
@@ -121,37 +190,97 @@ const FEATURES = [
 ];
 
 function ConsultOnline() {
+  const [selectedMode, setSelectedMode] = useState('Video');
+  const [isBooked, setIsBooked] = useState(false);
+
+  const handleBook = () => {
+    setIsBooked(true);
+    setTimeout(() => {
+      setIsBooked(false);
+    }, 3000);
+  };
+
+  const getPrice = () => {
+    switch (selectedMode) {
+      case 'Video': return '$49';
+      case 'Audio': return '$35';
+      case 'Chat': return '$20';
+      default: return '$49';
+    }
+  };
+
   return (
     <Section>
       <Container>
-        <SectionHeading style={{ marginBottom: '56px' }}>
+        <SectionHeading style={{ marginBottom: '64px' }}>
+          <span>Consultation Channels</span>
           <h2>Patients can consult with healthcare providers from the comfort of their homes</h2>
           <p>Eliminating travel time and costs, and reducing waiting times for everyone.</p>
         </SectionHeading>
 
         <Grid>
-          <MapCard aria-hidden="true">
-            <Pin />
-            <BookingCard>
-              <div>
-                <strong>Dr. Emma Chen</strong>
-                <small>Available today, 3:00 PM</small>
+          <TerminalCard>
+            <div>
+              <TerminalHeader>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#f59e0b' }} />
+                  <span>Medicare Hub Live</span>
+                </div>
+                <span style={{ color: '#94a3b8' }}>Secure Encryption AES-256</span>
+              </TerminalHeader>
+
+              <ActiveConsultantInfo>
+                <div className="avatar">EC</div>
+                <div className="details">
+                  <span className="name">Dr. Emma Chen</span>
+                  <span className="role">Primary Care Physician &bull; Online</span>
+                </div>
+              </ActiveConsultantInfo>
+
+              <div style={{ margin: '24px 0 12px', fontSize: '0.8rem', color: '#94a3b8', fontWeight: 600 }}>
+                Select Consultation Channel:
               </div>
-              <PrimaryButton>Book Appointment</PrimaryButton>
-            </BookingCard>
-          </MapCard>
+
+              <ModeGrid>
+                <ModeBtn $active={selectedMode === 'Video'} onClick={() => setSelectedMode('Video')}>
+                  <span style={{ fontSize: '1.2rem' }}>📹</span>
+                  <span>Video Call</span>
+                </ModeBtn>
+                <ModeBtn $active={selectedMode === 'Audio'} onClick={() => setSelectedMode('Audio')}>
+                  <span style={{ fontSize: '1.2rem' }}>📞</span>
+                  <span>Audio Call</span>
+                </ModeBtn>
+                <ModeBtn $active={selectedMode === 'Chat'} onClick={() => setSelectedMode('Chat')}>
+                  <span style={{ fontSize: '1.2rem' }}>💬</span>
+                  <span>Secure Chat</span>
+                </ModeBtn>
+              </ModeGrid>
+            </div>
+
+            <BookingResult>
+              <div>
+                <span style={{ display: 'block', fontSize: '0.7rem', color: '#94a3b8' }}>Session Rate</span>
+                <span className="price">{getPrice()} <span style={{ fontSize: '0.7rem', fontWeight: 500, color: '#94a3b8' }}>/ consult</span></span>
+              </div>
+              <PrimaryButton onClick={handleBook} style={{ padding: '10px 20px', fontSize: '0.85rem' }}>
+                {isBooked ? '✓ Reserved!' : 'Confirm Session'}
+              </PrimaryButton>
+            </BookingResult>
+          </TerminalCard>
 
           <Copy>
             <span
               style={{
                 color: '#7C5CFC',
-                fontWeight: 600,
+                fontWeight: 700,
                 fontSize: '0.85rem',
                 textTransform: 'uppercase',
                 letterSpacing: '0.08em',
+                display: 'block',
+                marginBottom: '12px',
               }}
             >
-              Features
+              Medicare Features
             </span>
             <h2>Additional Medical Features</h2>
             <p>
